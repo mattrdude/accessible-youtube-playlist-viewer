@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Playlist Viewer</title>
+  <style>      
+      main {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+      }
+      
+      #thumbnails {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 15px;
+          margin-top: 20px;
+          justify-content: center;
+      }
+      .thumb {
+          width: 160px;
+          text-align: center;
+          font-family: Arial, sans-serif;
+      }
+      .thumb button {
+          display: block;
+          width: 100%;
+          padding: 0;
+          border: none;
+          background: none;
+          cursor: pointer;
+      }
+      .thumb img {
+          width: 160px;
+          height: 90px;
+          object-fit: cover;
+      }
+      .thumb button:focus,
+      .thumb button:hover,
+      .thumb button:focus-visible {
+          box-shadow: 0 0 0 2px #000;
+          outline: 2px solid #fff;
+          outline-offset: 2px;
+      }
+      .thumb-title {
+          margin-top: 5px;
+          font-size: 14px;
+          line-height: 1.2em;
+      }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Accessible YouTube Playlist Viewer</h1>
+  <iframe id="player" width="560" height="315"
+          src=""
+          frameborder="0"
+          allowfullscreen
+          title="YouTube video player"></iframe>
+  <section aria-label="Video playlist thumbnails">
+    <h2>Video Playlist</h2>
+    <div id="thumbnails"></div>
+  </section>
+</main>
+
+<script>
+    const apiKey = "your api key";
+    const playlistId = "a playlist id";
+
+    const player = document.getElementById("player");
+    const thumbsContainer = document.getElementById("thumbnails");
+
+    // Fetch playlist videos
+    async function loadPlaylist() {
+        const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=25&playlistId=${playlistId}&key=${apiKey}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        data.items.forEach((item, i) => {
+            const videoId = item.snippet.resourceId.videoId;
+            const thumbUrl = item.snippet.thumbnails.medium.url;
+            const title = item.snippet.title;
+
+            const thumbDiv = document.createElement("div");
+            thumbDiv.className = "thumb";
+
+            const btn = document.createElement("button");
+            btn.setAttribute("aria-label", `Play video: ${title}`);
+            btn.title = title;
+
+            const img = document.createElement("img");
+            img.src = thumbUrl;
+            img.ariaHidden = true;
+            img.alt = `Thumbnail for video: ${title}`;
+
+            const caption = document.createElement("div");
+            caption.className = "thumb-title";
+            caption.ariaHidden = true;
+            caption.textContent = title;
+
+            btn.addEventListener("click", () => {
+                window.scrollTo(0,0);
+                player.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+                player.focus();
+            });
+
+            btn.appendChild(img);
+            btn.appendChild(caption);
+            thumbDiv.appendChild(btn);
+            thumbsContainer.appendChild(thumbDiv);
+
+            // Load first video automatically
+            if (i === 0) {
+                player.src = `https://www.youtube.com/embed/${videoId}`;
+            }
+        });
+    }
+
+    loadPlaylist();
+</script>
+</body>
+</html>
